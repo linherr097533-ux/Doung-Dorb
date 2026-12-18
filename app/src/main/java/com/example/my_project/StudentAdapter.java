@@ -15,13 +15,20 @@ import java.util.List;
 public class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.VH> {
 
     public interface OnChange { void onChanged(); }
+    public interface OnStudentClick { void onStudentClick(StudentItem student); }
 
     private final List<StudentItem> items;
     private final OnChange listener;
+    private final OnStudentClick studentClickListener;
 
     public StudentAdapter(List<StudentItem> items, OnChange listener) {
+        this(items, listener, null);
+    }
+
+    public StudentAdapter(List<StudentItem> items, OnChange listener, OnStudentClick studentClickListener) {
         this.items = items;
         this.listener = listener;
+        this.studentClickListener = studentClickListener;
     }
 
     @NonNull
@@ -49,10 +56,25 @@ public class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.VH> {
         paint(h.btnA, s.status == StudentItem.ABSENT, "#C62828");
         paint(h.btnE, s.status == StudentItem.PERMISSION, "#1565C0");
 
-        h.btnP.setOnClickListener(v -> set(s, StudentItem.PRESENT, position));
-        h.btnL.setOnClickListener(v -> set(s, StudentItem.LATE, position));
-        h.btnA.setOnClickListener(v -> set(s, StudentItem.ABSENT, position));
-        h.btnE.setOnClickListener(v -> set(s, StudentItem.PERMISSION, position));
+        h.btnP.setOnClickListener(v -> setAtHolder(h, StudentItem.PRESENT));
+        h.btnL.setOnClickListener(v -> setAtHolder(h, StudentItem.LATE));
+        h.btnA.setOnClickListener(v -> setAtHolder(h, StudentItem.ABSENT));
+        h.btnE.setOnClickListener(v -> setAtHolder(h, StudentItem.PERMISSION));
+        h.itemView.setOnClickListener(v -> {
+            if (studentClickListener == null) return;
+            int pos = h.getBindingAdapterPosition();
+            if (pos != RecyclerView.NO_POSITION && pos < items.size()) {
+                studentClickListener.onStudentClick(items.get(pos));
+            }
+        });
+    }
+
+    private void setAtHolder(VH h, int status) {
+        int pos = h.getBindingAdapterPosition();
+        if (pos == RecyclerView.NO_POSITION || pos >= items.size()) {
+            return;
+        }
+        set(items.get(pos), status, pos);
     }
 
     private void set(StudentItem s, int status, int position) {

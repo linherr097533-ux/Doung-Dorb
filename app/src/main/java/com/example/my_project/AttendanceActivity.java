@@ -1,5 +1,6 @@
 package com.example.my_project;
 
+import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -31,6 +32,7 @@ public class AttendanceActivity extends AppCompatActivity {
 
     private final List<StudentItem> students = new ArrayList<>();
     private StudentAdapter adapter;
+    private RecyclerView rv;
     private TextView tvPeriod;
     private TextView tvHeaderTitle;
     private Button btnDate;
@@ -54,9 +56,16 @@ public class AttendanceActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_attendance);
+        RetrofitClient.init(this);
 
         classId = getIntent().getIntExtra("class_id", 0);
+        if (classId <= 0) {
+            Toast.makeText(this, "មិនមានព័ត៌មានថ្នាក់រៀនត្រឹមត្រូវទេ", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
         String className = getIntent().getStringExtra("class_name");
+        String subjectName = getIntent().getStringExtra("subject_name");
         date = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
 
         tvPeriod = findViewById(R.id.tvPeriod);
@@ -68,18 +77,22 @@ public class AttendanceActivity extends AppCompatActivity {
         tvStateMessage = findViewById(R.id.tvStateMessage);
         btnRetry = findViewById(R.id.btnRetry);
         ImageButton btnBack = findViewById(R.id.btnBack);
-        RecyclerView rv = findViewById(R.id.rvStudents);
+        rv = findViewById(R.id.rvStudents);
 
-        if (className != null && !className.isEmpty()) {
-            tvHeaderTitle.setText(className);
-            setTitle(className);
+        if (className != null && !className.trim().isEmpty()) {
+            String headerText = className.trim();
+            if (subjectName != null && !subjectName.trim().isEmpty()) {
+                headerText += " · " + subjectName.trim();
+            }
+            tvHeaderTitle.setText(headerText);
+            setTitle(headerText);
         }
         btnDate.setText(date);
-        btnBack.setOnClickListener(v -> finish());
+        btnBack.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         btnDate.setOnClickListener(v -> pickDate());
         btnRetry.setOnClickListener(v -> loadStudents());
 
-        adapter = new StudentAdapter(students, this::updateCounter);
+        adapter = new StudentAdapter(students, this::updateCounter, this::showStudentDetails);
         rv.setLayoutManager(new LinearLayoutManager(this));
         rv.setAdapter(adapter);
 
@@ -104,6 +117,7 @@ public class AttendanceActivity extends AppCompatActivity {
 
     private void loadStudents() {
         progress.setVisibility(View.VISIBLE);
+        rv.setVisibility(View.GONE);
         layoutState.setVisibility(View.GONE);
         RetrofitClient.getApi().getClassStudents(classId, date)
                 .enqueue(new Callback<StudentsResponse>() {
@@ -122,6 +136,9 @@ public class AttendanceActivity extends AppCompatActivity {
                         }
 
                         if (!res.isSuccessful() || res.body() == null || !res.body().success || res.body().students == null) {
+                            students.clear();
+                            adapter.notifyDataSetChanged();
+                            updateCounter();
                             String msg = RetrofitClient.extractErrorMessage(res, "Error loading students (" + res.code() + ")");
                             showState(msg, true);
                             return;
@@ -131,10 +148,11 @@ public class AttendanceActivity extends AppCompatActivity {
                         students.addAll(res.body().students);
 
                         for (StudentItem s : students) {
-                            if ("present".equals(s.savedStatus)) s.status = StudentItem.PRESENT;
-                            else if ("late".equals(s.savedStatus)) s.status = StudentItem.LATE;
-                            else if ("absent".equals(s.savedStatus)) s.status = StudentItem.ABSENT;
-                            else if ("permission".equals(s.savedStatus)) s.status = StudentItem.PERMISSION;
+                            String st = s.savedStatus != null ? s.savedStatus.trim().toLowerCase(Locale.US) : "";
+                            if ("present".equals(st)) s.status = StudentItem.PRESENT;
+                            else if ("late".equals(st)) s.status = StudentItem.LATE;
+                            else if ("absent".equals(st)) s.status = StudentItem.ABSENT;
+                            else if ("permission".equals(st)) s.status = StudentItem.PERMISSION;
                             else s.status = StudentItem.UNMARKED;
                         }
 
@@ -142,7 +160,10 @@ public class AttendanceActivity extends AppCompatActivity {
                         updateCounter();
 
                         if (students.isEmpty()) {
-                            showState("មិនមានសិស្សក្នុងថ្នាក់នេះទេ", false);
+                            showState("No students enrolled in this class.\nមិនមានសិស្សក្នុងថ្នាក់នេះទេ", false);
+                        } else {
+                            rv.setVisibility(View.VISIBLE);
+                            layoutState.setVisibility(View.GONE);
                         }
                     }
 
@@ -150,12 +171,40 @@ public class AttendanceActivity extends AppCompatActivity {
                     public void onFailure(Call<StudentsResponse> call, Throwable t) {
                         if (isFinishing() || isDestroyed()) return;
                         progress.setVisibility(View.GONE);
-                        showState("Network error: " + t.getMessage(), true);
+                        students.clear();
+                        adapter.notifyDataSetChanged();
+                        updateCounter();
+                        showState("Connection error. Please check your network and try again.\n" + t.getMessage(), true);
                     }
                 });
     }
 
+    private void showStudentDetails(StudentItem s) {
+        String statusLabel;
+        if (s.status == StudentItem.PRESENT) statusLabel = "Present (P)";
+        else if (s.status == StudentItem.LATE) statusLabel = "Late (L)";
+        else if (s.status == StudentItem.ABSENT) statusLabel = "Absent (A)";
+        else if (s.status == StudentItem.PERMISSION) statusLabel = "Permission (E)";
+        else statusLabel = "Unmarked";
+
+        StringBuilder msg = new StringBuilder()
+                .append("Student ID: ").append(s.studentId != null && !s.studentId.isEmpty() ? s.studentId : "-").append("\n")
+                .append("Email: ").append(s.email != null && !s.email.trim().isEmpty() ? s.email.trim() : "-").append("\n")
+                .append("Phone: ").append(s.phone != null && !s.phone.trim().isEmpty() ? s.phone.trim() : "-").append("\n")
+                .append("Status (").append(date).append("): ").append(statusLabel);
+        if (s.note != null && !s.note.trim().isEmpty()) {
+            msg.append("\nNote: ").append(s.note.trim());
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(s.name != null && !s.name.isEmpty() ? s.name : "Student Details")
+                .setMessage(msg.toString())
+                .setPositiveButton("Close", null)
+                .show();
+    }
+
     private void showState(String message, boolean showRetry) {
+        rv.setVisibility(View.GONE);
         layoutState.setVisibility(View.VISIBLE);
         tvStateMessage.setText(message);
         btnRetry.setVisibility(showRetry ? View.VISIBLE : View.GONE);

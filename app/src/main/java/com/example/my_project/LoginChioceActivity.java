@@ -14,7 +14,8 @@ public class LoginChioceActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         android.content.SharedPreferences sp = getSharedPreferences("user", MODE_PRIVATE);
-        String role = sp.contains("token") ? sp.getString("role", "") : "";
+        String token = sp.getString("token", "").trim();
+        String role = !token.isEmpty() ? sp.getString("role", "") : "";
         Class<?> home = "teacher".equals(role) ? TeacherMainActivity.class
                 : "student".equals(role) ? MainActivity.class : null;
         if (home != null && Intent.ACTION_MAIN.equals(getIntent().getAction())) {

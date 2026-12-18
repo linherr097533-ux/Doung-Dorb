@@ -67,4 +67,89 @@ public class AttendanceModelTest {
         assertEquals("present", res.students.get(0).savedStatus);
         assertEquals(StudentItem.UNMARKED, res.students.get(0).status);
     }
+
+    @Test
+    public void parsesTeacherLoginResponseWithRoleAndToken() {
+        String json = "{"
+                + "\"success\":true,"
+                + "\"message\":\"ចូលគណនីបានជោគជ័យ\","
+                + "\"id\":20,"
+                + "\"teacher_id\":\"teacher_demo\","
+                + "\"full_name\":\"Demo Teacher\","
+                + "\"role\":\"teacher\","
+                + "\"token\":\"abc123token\""
+                + "}";
+        TeacherLoginResponse res = gson.fromJson(json, TeacherLoginResponse.class);
+        assertTrue(res.success);
+        assertEquals(20, res.id);
+        assertEquals("teacher_demo", res.teacherId);
+        assertEquals("Demo Teacher", res.fullName);
+        assertEquals("teacher", res.role);
+        assertEquals("abc123token", res.token);
+    }
+
+    @Test
+    public void parsesStudentLoginResponseWithRoleAndToken() {
+        String json = "{"
+                + "\"success\":true,"
+                + "\"message\":\"ចូលគណនីបានជោគជ័យ\","
+                + "\"id\":32,"
+                + "\"student_id\":\"student_demo\","
+                + "\"full_name\":\"Demo Student\","
+                + "\"role\":\"student\","
+                + "\"token\":\"stu123token\""
+                + "}";
+        StudentLoginResponse res = gson.fromJson(json, StudentLoginResponse.class);
+        assertTrue(res.isSuccess());
+        assertEquals(Integer.valueOf(32), res.getId());
+        assertEquals("student_demo", res.getStudentId());
+        assertEquals("Demo Student", res.getFullName());
+        assertEquals("student", res.getRole());
+        assertEquals("stu123token", res.getToken());
+    }
+
+    @Test
+    public void serializesSaveRequestForAllAttendanceStatuses() {
+        SaveRequest req = new SaveRequest();
+        req.class_id = 23;
+        req.date = "2026-12-18";
+        req.records.add(new SaveRequest.Record(1, "present"));
+        req.records.add(new SaveRequest.Record(2, "late"));
+        req.records.add(new SaveRequest.Record(3, "absent"));
+        req.records.add(new SaveRequest.Record(4, "permission"));
+
+        String json = gson.toJson(req);
+        SaveRequest roundTrip = gson.fromJson(json, SaveRequest.class);
+        assertEquals(23, roundTrip.class_id);
+        assertEquals("2026-12-18", roundTrip.date);
+        assertEquals(4, roundTrip.records.size());
+        assertEquals("present", roundTrip.records.get(0).status);
+        assertEquals("late", roundTrip.records.get(1).status);
+        assertEquals("absent", roundTrip.records.get(2).status);
+        assertEquals("permission", roundTrip.records.get(3).status);
+    }
+
+    @Test
+    public void parsesStudentsResponseWithEmailPhoneAndEmptyList() {
+        String json = "{"
+                + "\"success\":true,"
+                + "\"students\":[{\"id\":32,\"student_id\":\"student_demo\",\"full_name\":\"Demo Student\",\"email\":\"student@demo.com\",\"phone\":\"012345678\",\"status\":\"absent\",\"note\":\"Sick\"}]"
+                + "}";
+        StudentsResponse res = gson.fromJson(json, StudentsResponse.class);
+        assertTrue(res.success);
+        assertEquals(1, res.students.size());
+        StudentItem s = res.students.get(0);
+        assertEquals(32, s.id);
+        assertEquals("student_demo", s.studentId);
+        assertEquals("Demo Student", s.name);
+        assertEquals("student@demo.com", s.email);
+        assertEquals("012345678", s.phone);
+        assertEquals("absent", s.savedStatus);
+        assertEquals("Sick", s.note);
+
+        StudentsResponse emptyRes = gson.fromJson("{\"success\":true,\"students\":[]}", StudentsResponse.class);
+        assertTrue(emptyRes.success);
+        assertNotNull(emptyRes.students);
+        assertEquals(0, emptyRes.students.size());
+    }
 }

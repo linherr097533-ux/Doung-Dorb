@@ -3,6 +3,7 @@ package com.example.my_project;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.Editable;
@@ -43,6 +44,7 @@ public class MyAttendanceActivity extends AppCompatActivity {
     private TextView tvStateMessage;
     private Button btnRetry;
     private EditText etSearch;
+    private Button btnFilterAll, btnFilterP, btnFilterL, btnFilterA, btnFilterE;
     private String activeStatusFilter = "";
     private ArrayAdapter<AttendanceRecord> adapter;
 
@@ -73,11 +75,18 @@ public class MyAttendanceActivity extends AppCompatActivity {
         btnRefresh.setOnClickListener(v -> loadAttendance());
         btnRetry.setOnClickListener(v -> loadAttendance());
 
-        findViewById(R.id.btnFilterAll).setOnClickListener(v -> setStatusFilter(""));
-        findViewById(R.id.btnFilterP).setOnClickListener(v -> setStatusFilter("present"));
-        findViewById(R.id.btnFilterL).setOnClickListener(v -> setStatusFilter("late"));
-        findViewById(R.id.btnFilterA).setOnClickListener(v -> setStatusFilter("absent"));
-        findViewById(R.id.btnFilterE).setOnClickListener(v -> setStatusFilter("permission"));
+        btnFilterAll = findViewById(R.id.btnFilterAll);
+        btnFilterP = findViewById(R.id.btnFilterP);
+        btnFilterL = findViewById(R.id.btnFilterL);
+        btnFilterA = findViewById(R.id.btnFilterA);
+        btnFilterE = findViewById(R.id.btnFilterE);
+
+        btnFilterAll.setOnClickListener(v -> setStatusFilter(""));
+        btnFilterP.setOnClickListener(v -> setStatusFilter("present"));
+        btnFilterL.setOnClickListener(v -> setStatusFilter("late"));
+        btnFilterA.setOnClickListener(v -> setStatusFilter("absent"));
+        btnFilterE.setOnClickListener(v -> setStatusFilter("permission"));
+        updateFilterButtons();
 
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -98,26 +107,49 @@ public class MyAttendanceActivity extends AppCompatActivity {
                 TextView tvClass = v.findViewById(R.id.tvClassName);
                 String classLabel = r.className != null ? r.className : "";
                 if (r.subjectName != null && !r.subjectName.isEmpty()) {
-                    classLabel += " · " + r.subjectName;
+                    classLabel += classLabel.isEmpty() ? r.subjectName : " · " + r.subjectName;
+                }
+                if (r.note != null && !r.note.trim().isEmpty()) {
+                    classLabel += classLabel.isEmpty() ? r.note.trim() : " · " + r.note.trim();
                 }
                 tvClass.setText(classLabel);
                 tvClass.setVisibility(classLabel.isEmpty() ? View.GONE : View.VISIBLE);
 
-                paint((TextView) v.findViewById(R.id.tvP), "present".equals(r.status), "#1B6B3A");
-                paint((TextView) v.findViewById(R.id.tvL), "late".equals(r.status), "#A04A00");
-                paint((TextView) v.findViewById(R.id.tvA), "absent".equals(r.status), "#C62828");
-                paint((TextView) v.findViewById(R.id.tvE), "permission".equals(r.status), "#1565C0");
+                String st = r.status != null ? r.status.trim().toLowerCase(Locale.US) : "";
+                paint((TextView) v.findViewById(R.id.tvP), "present".equals(st), "#1B6B3A");
+                paint((TextView) v.findViewById(R.id.tvL), "late".equals(st), "#A04A00");
+                paint((TextView) v.findViewById(R.id.tvA), "absent".equals(st), "#C62828");
+                paint((TextView) v.findViewById(R.id.tvE), "permission".equals(st), "#1565C0");
                 return v;
             }
         };
         lv.setAdapter(adapter);
+    }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
         loadAttendance();
     }
 
     private void setStatusFilter(String status) {
         activeStatusFilter = status;
+        updateFilterButtons();
         applyFilter();
+    }
+
+    private void updateFilterButtons() {
+        styleFilterButton(btnFilterAll, "".equals(activeStatusFilter));
+        styleFilterButton(btnFilterP, "present".equals(activeStatusFilter));
+        styleFilterButton(btnFilterL, "late".equals(activeStatusFilter));
+        styleFilterButton(btnFilterA, "absent".equals(activeStatusFilter));
+        styleFilterButton(btnFilterE, "permission".equals(activeStatusFilter));
+    }
+
+    private void styleFilterButton(Button btn, boolean active) {
+        if (btn == null) return;
+        btn.setAlpha(active ? 1.0f : 0.65f);
+        btn.setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
     }
 
     private void loadAttendance() {
@@ -206,11 +238,13 @@ public class MyAttendanceActivity extends AppCompatActivity {
         if (filteredRecords.isEmpty()) {
             showState(allRecords.isEmpty() ? "មិនទាន់មានកំណត់ត្រាវត្តមានទេ" : "រកមិនឃើញទិន្នន័យតាមលក្ខខណ្ឌនេះទេ", false);
         } else {
+            lv.setVisibility(View.VISIBLE);
             layoutState.setVisibility(View.GONE);
         }
     }
 
     private void showState(String message, boolean showRetry) {
+        lv.setVisibility(View.GONE);
         layoutState.setVisibility(View.VISIBLE);
         tvStateMessage.setText(message);
         btnRetry.setVisibility(showRetry ? View.VISIBLE : View.GONE);

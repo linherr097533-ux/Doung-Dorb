@@ -75,8 +75,12 @@ public class RetrofitClient {
                                         : "";
                                 Request original = chain.request();
                                 Request.Builder req = original.newBuilder();
+                                String path = original.url().encodedPath();
+                                boolean isAuthEndpoint = path.endsWith("/teacher_login.php")
+                                        || path.endsWith("/student_login.php")
+                                        || path.endsWith("/login.php");
                                 String trimmed = token.trim();
-                                if (!trimmed.isEmpty()) {
+                                if (!isAuthEndpoint && !trimmed.isEmpty()) {
                                     if (original.header("Authorization") == null) {
                                         req.header("Authorization", "Bearer " + trimmed);
                                     }

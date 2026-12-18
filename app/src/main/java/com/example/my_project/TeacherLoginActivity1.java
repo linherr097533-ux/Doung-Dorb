@@ -21,6 +21,7 @@ public class TeacherLoginActivity1 extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        RetrofitClient.init(this);
         setContentView(R.layout.activity_teacher_login1);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
@@ -53,14 +54,17 @@ public class TeacherLoginActivity1 extends AppCompatActivity {
                             btn.setEnabled(true);
 
                             TeacherLoginResponse t = r.body();
-                            if (r.isSuccessful() && t != null && t.success && t.token != null && !t.token.isEmpty()) {
+                            if (r.isSuccessful() && t != null && t.success
+                                    && t.token != null && !t.token.isEmpty()
+                                    && "teacher".equalsIgnoreCase(t.role)) {
                                 getSharedPreferences("user", MODE_PRIVATE).edit()
+                                        .clear()
                                         .putInt("id", t.id)
                                         .putString("teacher_id", t.teacherId != null ? t.teacherId : id)
                                         .putString("name", t.fullName != null ? t.fullName : "")
                                         .putString("role", "teacher")
                                         .putString("token", t.token)
-                                        .apply();
+                                        .commit();
                                 startActivity(new Intent(TeacherLoginActivity1.this, TeacherMainActivity.class));
                                 finishAffinity();
                             } else {

@@ -14,6 +14,12 @@ public class StudentItem {
     @SerializedName("full_name")
     public String name;
 
+    @SerializedName("email")
+    public String email;
+
+    @SerializedName("phone")
+    public String phone;
+
     @SerializedName("status")
     public String savedStatus;
 

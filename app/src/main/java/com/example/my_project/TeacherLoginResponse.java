@@ -9,4 +9,5 @@ public class TeacherLoginResponse {
     public String token;
     @SerializedName("teacher_id") public String teacherId;
     @SerializedName("full_name")  public String fullName;
+    @SerializedName("role")       public String role;
 }
