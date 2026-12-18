@@ -26,6 +26,8 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvName;
     private CircularProgressIndicator progressCredit;
     private TextView tvCredit;
+    private TextView tvLegendTotal;
+    private TextView tvLegendDone;
     private MeResponse latestMe;
 
     @Override
@@ -54,9 +56,11 @@ public class MainActivity extends AppCompatActivity {
 
         progressCredit = findViewById(R.id.progressCredit);
         tvCredit = findViewById(R.id.tvCredit);
+        tvLegendTotal = findViewById(R.id.tvLegendTotal);
+        tvLegendDone = findViewById(R.id.tvLegendDone);
         progressCredit.setMax(100);
         progressCredit.setProgress(0);
-        tvCredit.setText("--%");
+        tvCredit.setText("--");
 
         MaterialCardView cardSchedule = findViewById(R.id.cardSchedule);
         MaterialCardView cardProgress = findViewById(R.id.cardProgress);
@@ -111,10 +115,28 @@ public class MainActivity extends AppCompatActivity {
                                 .apply();
                     }
                     if (latestMe.summary != null) {
-                        int pct = (int) Math.round(latestMe.summary.attendanceRate);
+                        AttendanceSummary s = latestMe.summary;
                         progressCredit.setMax(100);
-                        progressCredit.setProgress(Math.max(0, Math.min(100, pct)));
-                        tvCredit.setText(String.format(Locale.US, "%.1f%%", latestMe.summary.attendanceRate));
+                        if (s.total > 0) {
+                            int pct = (int) Math.round(s.attendanceRate);
+                            progressCredit.setProgress(Math.max(0, Math.min(100, pct)));
+                            tvCredit.setText(String.format(Locale.US, "%.1f%%", s.attendanceRate));
+                            if (tvLegendTotal != null) {
+                                tvLegendTotal.setText(String.format(Locale.US, "សរុប %d ដង (P:%d · L:%d · A:%d)", s.total, s.present, s.late, s.absent));
+                            }
+                            if (tvLegendDone != null) {
+                                tvLegendDone.setText(String.format(Locale.US, "● ចូលរួម %d/%d ដង", s.present + s.late, s.total));
+                            }
+                        } else {
+                            progressCredit.setProgress(0);
+                            tvCredit.setText("--");
+                            if (tvLegendTotal != null) {
+                                tvLegendTotal.setText("មិនទាន់មានកំណត់ត្រាវត្តមាន");
+                            }
+                            if (tvLegendDone != null) {
+                                tvLegendDone.setText("● 0 ដង");
+                            }
+                        }
                     }
                 }
             }

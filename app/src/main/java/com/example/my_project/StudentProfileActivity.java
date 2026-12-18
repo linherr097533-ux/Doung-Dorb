@@ -15,7 +15,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class StudentProfileActivity extends AppCompatActivity {
-    private TextView tvName, tvCode, tvContact, tvClasses;
+    private TextView tvName, tvCode, tvContact, tvGender, tvDob, tvAddress, tvClasses;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,6 +36,9 @@ public class StudentProfileActivity extends AppCompatActivity {
         tvName = add(box, "ឈ្មោះ៖ " + sp.getString("name", ""), 18);
         tvCode = add(box, "អត្តលេខ៖ " + sp.getString("student_id", ""), 18);
         tvContact = add(box, "ទំនាក់ទំនង៖ កំពុងផ្ទុក...", 15);
+        tvGender = add(box, "ភេទ៖ --", 15);
+        tvDob = add(box, "ថ្ងៃខែឆ្នាំកំណើត៖ --", 15);
+        tvAddress = add(box, "អាសយដ្ឋាន៖ --", 15);
         tvClasses = add(box, "ថ្នាក់រៀន៖ កំពុងផ្ទុក...", 15);
 
         button(box, "វត្តមានរបស់ខ្ញុំ", () -> startActivity(new Intent(this, MyAttendanceActivity.class)));
@@ -76,6 +79,9 @@ public class StudentProfileActivity extends AppCompatActivity {
                     String contact = (m.email != null && !m.email.isEmpty() ? m.email : "-")
                             + " / " + (m.phone != null && !m.phone.isEmpty() ? m.phone : "-");
                     tvContact.setText("ទំនាក់ទំនង៖ " + contact);
+                    tvGender.setText("ភេទ៖ " + (m.gender != null && !m.gender.isEmpty() ? m.gender : "-"));
+                    tvDob.setText("ថ្ងៃខែឆ្នាំកំណើត៖ " + (m.date_of_birth != null && !m.date_of_birth.isEmpty() ? m.date_of_birth : "-"));
+                    tvAddress.setText("អាសយដ្ឋាន៖ " + (m.address != null && !m.address.isEmpty() ? m.address : "-"));
 
                     if (m.classes != null && !m.classes.isEmpty()) {
                         StringBuilder sb = new StringBuilder();

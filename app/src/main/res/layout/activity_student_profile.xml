@@ -46,7 +46,7 @@
                 android:id="@+id/txtName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="DOUNG DORB"
+                android:text="--"
                 android:textSize="22sp"
                 android:textStyle="bold"
                 android:textColor="#102D63"
@@ -56,7 +56,7 @@
                 android:id="@+id/txtStudentId"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="BSR181251"
+                android:text="--"
                 android:textSize="17sp"
                 android:textColor="#102D63"/>
 
@@ -75,7 +75,7 @@
             android:id="@+id/txtGender"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Gender: Male"
+            android:text="Gender: --"
             android:padding="15dp"
             android:background="#FFFFFF"/>
 
@@ -83,7 +83,7 @@
             android:id="@+id/txtBirthday"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Date of Birth: 2001-02-15"
+            android:text="Date of Birth: --"
             android:padding="15dp"
             android:background="#FFFFFF"/>
 
@@ -91,7 +91,7 @@
             android:id="@+id/txtAddress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Address: Cambodia"
+            android:text="Address: --"
             android:padding="15dp"
             android:background="#FFFFFF"/>
 
