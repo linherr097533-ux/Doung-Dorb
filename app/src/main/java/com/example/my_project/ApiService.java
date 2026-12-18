@@ -1,14 +1,11 @@
 package com.example.my_project;
 
-import java.util.List;
-
 import retrofit2.Call;
+import retrofit2.http.Body;
 import retrofit2.http.Field;
 import retrofit2.http.FormUrlEncoded;
 import retrofit2.http.GET;
-import retrofit2.http.Header;
 import retrofit2.http.POST;
-import retrofit2.http.Body;
 
 public interface ApiService {
     @FormUrlEncoded
@@ -20,12 +17,21 @@ public interface ApiService {
     Call<AttendanceListResponse> getStudentAttendance(@Field("student_id") int studentId);
 
     @FormUrlEncoded
+    @POST("get_student_attendance.php")
+    Call<AttendanceListResponse> getStudentAttendanceFiltered(
+            @Field("student_id") int studentId,
+            @Field("status") String status,
+            @Field("class_id") int classId,
+            @Field("search") String search
+    );
+
+    @FormUrlEncoded
     @POST("get_class_students.php")
     Call<StudentsResponse> getClassStudents(@Field("class_id") int classId,
                                             @Field("date") String date);
 
     @POST("save_attendance.php")
-    Call<StudentLoginResponse> saveAttendance(@Body SaveRequest request);
+    Call<ApiResponse> saveAttendance(@Body SaveRequest request);
 
     @FormUrlEncoded
     @POST("student_login.php")
@@ -33,6 +39,7 @@ public interface ApiService {
             @Field("student_id") String studentId,
             @Field("password") String password
     );
+
     @FormUrlEncoded
     @POST("teacher_login.php")
     Call<TeacherLoginResponse> teacherLogin(
@@ -40,4 +47,9 @@ public interface ApiService {
             @Field("password") String password
     );
 
+    @GET("me.php")
+    Call<MeResponse> me();
+
+    @POST("logout.php")
+    Call<ApiResponse> logout();
 }

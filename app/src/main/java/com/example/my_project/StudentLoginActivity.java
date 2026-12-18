@@ -30,12 +30,11 @@ public class StudentLoginActivity extends AppCompatActivity {
         MaterialButton btnLogin = findViewById(R.id.btnLogin);
         ProgressBar progress = findViewById(R.id.progress);
 
-        // ព្រួញថយក្រោយ
         toolbar.setNavigationOnClickListener(v -> finish());
 
         btnLogin.setOnClickListener(v -> {
-            String studentId = etStudentId.getText().toString().trim();
-            String password = etPassword.getText().toString();
+            String studentId = etStudentId.getText() != null ? etStudentId.getText().toString().trim() : "";
+            String password = etPassword.getText() != null ? etPassword.getText().toString() : "";
 
             if (studentId.isEmpty() || password.isEmpty()) {
                 Toast.makeText(this, "សូមបំពេញព័ត៌មានឲ្យគ្រប់", Toast.LENGTH_SHORT).show();
@@ -50,35 +49,36 @@ public class StudentLoginActivity extends AppCompatActivity {
                         @Override
                         public void onResponse(Call<StudentLoginResponse> call,
                                                Response<StudentLoginResponse> response) {
+                            if (isFinishing() || isDestroyed()) return;
                             progress.setVisibility(View.GONE);
                             btnLogin.setEnabled(true);
 
                             StudentLoginResponse res = response.body();
-                            if (response.isSuccessful() && res != null) {
-                                if (res.isSuccess()) {
-                                    getSharedPreferences("user", Context.MODE_PRIVATE)
-                                            .edit()
-                                            .putInt("id", res.getId() != null ? res.getId() : 0)
-                                            .putString("name", res.getFullName())
-                                            .putString("role", "student")
-                                            .putString("student_id", studentId)
-                                            .putString("token", res.getToken())
-                                            .apply();
+                            if (response.isSuccessful() && res != null && res.isSuccess()
+                                    && res.getToken() != null && !res.getToken().isEmpty()) {
+                                getSharedPreferences("user", Context.MODE_PRIVATE)
+                                        .edit()
+                                        .putInt("id", res.getId() != null ? res.getId() : 0)
+                                        .putString("name", res.getFullName() != null ? res.getFullName() : "")
+                                        .putString("role", "student")
+                                        .putString("student_id", res.getStudentId() != null ? res.getStudentId() : studentId)
+                                        .putString("token", res.getToken())
+                                        .apply();
 
-                                    startActivity(new Intent(StudentLoginActivity.this, MainActivity.class));
-                                    finishAffinity();
-                                } else {
-                                    Toast.makeText(StudentLoginActivity.this,
-                                            res.getMessage(), Toast.LENGTH_SHORT).show();
-                                }
+                                startActivity(new Intent(StudentLoginActivity.this, MainActivity.class));
+                                finishAffinity();
                             } else {
-                                Toast.makeText(StudentLoginActivity.this,
-                                        "Server error: " + response.code(), Toast.LENGTH_LONG).show();
+                                String fallback = res != null && res.getMessage() != null
+                                        ? res.getMessage()
+                                        : "អត្តលេខ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ (" + response.code() + ")";
+                                String msg = RetrofitClient.extractErrorMessage(response, fallback);
+                                Toast.makeText(StudentLoginActivity.this, msg, Toast.LENGTH_LONG).show();
                             }
                         }
 
                         @Override
                         public void onFailure(Call<StudentLoginResponse> call, Throwable t) {
+                            if (isFinishing() || isDestroyed()) return;
                             progress.setVisibility(View.GONE);
                             btnLogin.setEnabled(true);
                             Toast.makeText(StudentLoginActivity.this,

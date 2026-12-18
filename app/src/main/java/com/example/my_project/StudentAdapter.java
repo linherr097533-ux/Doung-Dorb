@@ -37,20 +37,27 @@ public class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.VH> {
         StudentItem s = items.get(position);
         h.tvInitials.setText(s.getInitials());
         h.tvName.setText(s.name);
-        h.tvNote.setVisibility(View.GONE);
+        if (s.studentId != null && !s.studentId.isEmpty()) {
+            h.tvNote.setVisibility(View.VISIBLE);
+            h.tvNote.setText(s.studentId);
+        } else {
+            h.tvNote.setVisibility(View.GONE);
+        }
 
         paint(h.btnP, s.status == StudentItem.PRESENT, "#1B6B3A");
         paint(h.btnL, s.status == StudentItem.LATE, "#A04A00");
         paint(h.btnA, s.status == StudentItem.ABSENT, "#C62828");
+        paint(h.btnE, s.status == StudentItem.PERMISSION, "#1565C0");
 
-        h.btnP.setOnClickListener(v -> set(s, StudentItem.PRESENT));
-        h.btnL.setOnClickListener(v -> set(s, StudentItem.LATE));
-        h.btnA.setOnClickListener(v -> set(s, StudentItem.ABSENT));
+        h.btnP.setOnClickListener(v -> set(s, StudentItem.PRESENT, position));
+        h.btnL.setOnClickListener(v -> set(s, StudentItem.LATE, position));
+        h.btnA.setOnClickListener(v -> set(s, StudentItem.ABSENT, position));
+        h.btnE.setOnClickListener(v -> set(s, StudentItem.PERMISSION, position));
     }
 
-    private void set(StudentItem s, int status) {
+    private void set(StudentItem s, int status, int position) {
         s.status = status;
-        notifyDataSetChanged();
+        notifyItemChanged(position);
         listener.onChanged();
     }
 
@@ -66,7 +73,7 @@ public class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.VH> {
     public int getItemCount() { return items.size(); }
 
     static class VH extends RecyclerView.ViewHolder {
-        TextView tvInitials, tvName, tvNote, btnP, btnL, btnA;
+        TextView tvInitials, tvName, tvNote, btnP, btnL, btnA, btnE;
 
         VH(View v) {
             super(v);
@@ -76,6 +83,7 @@ public class StudentAdapter extends RecyclerView.Adapter<StudentAdapter.VH> {
             btnP = v.findViewById(R.id.btnP);
             btnL = v.findViewById(R.id.btnL);
             btnA = v.findViewById(R.id.btnA);
+            btnE = v.findViewById(R.id.btnE);
         }
     }
 }

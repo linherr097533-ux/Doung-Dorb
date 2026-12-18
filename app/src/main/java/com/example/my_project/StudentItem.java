@@ -3,7 +3,7 @@ package com.example.my_project;
 import com.google.gson.annotations.SerializedName;
 
 public class StudentItem {
-    public static final int UNMARKED = 0, PRESENT = 1, LATE = 2, ABSENT = 3;
+    public static final int UNMARKED = 0, PRESENT = 1, LATE = 2, ABSENT = 3, PERMISSION = 4;
 
     @SerializedName("id")
     public int id;
@@ -17,13 +17,23 @@ public class StudentItem {
     @SerializedName("status")
     public String savedStatus;
 
-    public int status = UNMARKED;
+    @SerializedName("note")
+    public String note;
+
+    public transient int status = UNMARKED;
 
     public String getInitials() {
         if (name == null || name.trim().isEmpty()) return "?";
         String[] p = name.trim().split("\\s+");
-        String s = p[0].substring(0, 1);
-        if (p.length > 1) s += p[p.length - 1].substring(0, 1);
-        return s.toUpperCase();
+        StringBuilder sb = new StringBuilder();
+        if (p[0].length() > 0) {
+            int cp = p[0].codePointAt(0);
+            sb.appendCodePoint(cp);
+        }
+        if (p.length > 1 && p[p.length - 1].length() > 0) {
+            int cp = p[p.length - 1].codePointAt(0);
+            sb.appendCodePoint(cp);
+        }
+        return sb.toString().toUpperCase();
     }
 }

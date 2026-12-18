@@ -1,9 +1,9 @@
 package com.example.my_project;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -11,14 +11,21 @@ public class InfoActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ScrollView scroll = new ScrollView(this);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setFitsSystemWindows(true);
         box.setPadding(48, 48, 48, 48);
-        add(box, getIntent().getStringExtra("title"), 24);
-        add(box, "មិនទាន់មានទិន្នន័យ", 16);
+
+        String title = getIntent().getStringExtra("title");
+        String content = getIntent().getStringExtra("content");
+
+        add(box, title != null ? title : "ព័ត៌មាន", 22);
+        add(box, content != null && !content.isEmpty() ? content : "មិនទាន់មានទិន្នន័យ", 16);
         button(box, "ត្រឡប់ក្រោយ", this::finish);
-        setContentView(box);
+
+        scroll.addView(box);
+        setContentView(scroll);
     }
 
     private void add(LinearLayout box, String value, int size) {
