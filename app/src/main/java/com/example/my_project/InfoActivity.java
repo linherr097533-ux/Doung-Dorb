@@ -1,0 +1,38 @@
+package com.example.my_project;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class InfoActivity extends AppCompatActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setFitsSystemWindows(true);
+        box.setPadding(48, 48, 48, 48);
+        add(box, getIntent().getStringExtra("title"), 24);
+        add(box, "មិនទាន់មានទិន្នន័យ", 16);
+        button(box, "ត្រឡប់ក្រោយ", this::finish);
+        setContentView(box);
+    }
+
+    private void add(LinearLayout box, String value, int size) {
+        TextView t = new TextView(this);
+        t.setText(value);
+        t.setTextSize(size);
+        t.setPadding(0, 16, 0, 16);
+        box.addView(t);
+    }
+
+    private void button(LinearLayout box, String label, Runnable action) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setOnClickListener(v -> action.run());
+        box.addView(b);
+    }
+}
